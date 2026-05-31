@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hebrew Daily Practice</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', 'Segoe UI', sans-serif;
+      background: #fdf6ee;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 24px 48px;
+      color: #3d2c1e;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .header h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #7c3d12;
+      letter-spacing: 1px;
+    }
+    .header .subtitle {
+      color: #a16207;
+      font-size: 0.95rem;
+      margin-top: 2px;
+    }
+
+    /* Streak pill */
+    .streak-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff8ed;
+      border: 2px solid #fcd34d;
+      border-radius: 99px;
+      padding: 8px 20px;
+      margin-bottom: 28px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #92400e;
+      box-shadow: 0 2px 8px rgba(251,191,36,0.15);
+    }
+    .streak-flame { font-size: 1.3rem; }
+    .streak-count { font-size: 1.3rem; font-weight: 800; color: #d97706; }
+    .streak-last { font-size: 0.8rem; font-weight: 400; color: #b45309; margin-left: 6px; }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      background: #fff8ed;
+      border: 2px solid #fcd34d;
+      border-radius: 16px;
+      padding: 6px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px 22px;
+      border: none;
+      border-radius: 11px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      background: transparent;
+      color: #92400e;
+      transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { background: #fef3c7; }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(180,83,9,0.2);
+      transform: none;
+    }
+
+    /* Layout: two-column on desktop */
+    .main-layout {
+      width: 100%;
+      max-width: 860px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Progress */
+    .progress-section {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .progress-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #92400e;
+      white-space: nowrap;
+    }
+    .progress-bar-outer {
+      flex: 1;
+      background: #fde68a;
+      border-radius: 99px;
+      height: 10px;
+      overflow: hidden;
+    }
+    .progress-bar-inner {
+      height: 100%;
+      background: linear-gradient(90deg, #d97706, #f59e0b);
+      border-radius: 99px;
+      transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    }
+    .score-pill {
+      background: #d97706;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      border-radius: 99px;
+      padding: 4px 14px;
+      white-space: nowrap;
+    }
+
+    /* Word card — left column, hero */
+    .word-card {
+      background: #fff;
+      border: 2px solid #fcd34d;
+      border-radius: 24px;
+      padding: 48px 32px;
+      text-align: center;
+      box-shadow: 0 4px 24px rgba(180,83,9,0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      min-height: 280px;
+    }
+    .category-badge {
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      border-radius: 99px;
+      padding: 4px 16px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #92400e;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+    .hebrew-word {
+      font-size: 5rem;
+      font-weight: 800;
+      direction: rtl;
+      color: #7c3d12;
+      line-height: 1.05;
+      letter-spacing: 2px;
+    }
+    .pronunciation {
+      font-size: 1.5rem;
+      font-style: italic;
+      color: #b45309;
+      font-weight: 700;
+      background: #fef3c7;
+      border-radius: 10px;
+      padding: 6px 18px;
+    }
+
+    /* Answer panel — right column */
+    .answer-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      justify-content: center;
+      padding-top: 8px;
+    }
+    .answer-prompt {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #92400e;
+    }
+    .answer-input {
+      width: 100%;
+      padding: 16px 20px;
+      border-radius: 14px;
+      border: 2px solid #fcd34d;
+      background: #fff;
+      color: #3d2c1e;
+      font-size: 1.15rem;
+      font-family: inherit;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      box-shadow: 0 2px 8px rgba(180,83,9,0.06);
+    }
+    .answer-input:focus {
+      border-color: #d97706;
+      box-shadow: 0 0 0 3px rgba(217,119,6,0.15);
+    }
+    .answer-input.correct {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      box-shadow: 0 0 0 3px rgba(22,163,74,0.12);
+    }
+    .answer-input.wrong {
+      border-color: #dc2626;
+      background: #fef2f2;
+      box-shadow: 0 0 0 3px rgba(220,38,38,0.1);
+    }
+
+    .btn-row { display: flex; gap: 10px; }
+    button {
+      flex: 1;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.2s;
+    }
+    button:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    button:active { transform: scale(0.97); box-shadow: none; }
+    .btn-check {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      color: #fff;
+    }
+    .btn-skip {
+      background: #fef3c7;
+      color: #92400e;
+      border: 2px solid #fcd34d;
+      flex: 0 0 auto;
+      padding: 14px 20px;
+    }
+    .btn-next {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      display: none;
+    }
+
+    /* Feedback */
+    .feedback {
+      font-size: 1rem;
+      font-weight: 700;
+      min-height: 26px;
+      border-radius: 10px;
+      padding: 8px 14px;
+      transition: opacity 0.2s;
+    }
+    .feedback:empty { background: none; padding: 0; }
+    .feedback.correct { background: #f0fdf4; color: #16a34a; }
+    .feedback.wrong   { background: #fef2f2; color: #dc2626; }
+    .feedback.reveal  { background: #fff8ed; color: #d97706; }
+
+    /* Quote */
+    .daily-quote {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: #b45309;
+      font-size: 0.88rem;
+      font-style: italic;
+      font-weight: 600;
+      opacity: 0.7;
+    }
+
+    /* Score summary */
+    .score-summary {
+      display: none;
+      grid-column: 1 / -1;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      text-align: center;
+    }
+    .score-card {
+      background: #fff;
+      border: 2px solid #fcd34d;
+      border-radius: 24px;
+      padding: 40px 48px;
+      width: 100%;
+      box-shadow: 0 4px 24px rgba(180,83,9,0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .score-big { font-size: 4rem; font-weight: 800; color: #d97706; }
+    .score-pct { font-size: 1rem; color: #92400e; font-weight: 600; }
+    .encouragement { font-size: 1.25rem; font-weight: 700; color: #7c3d12; }
+
+    .missed-list { width: 100%; text-align: left; margin-top: 8px; }
+    .missed-list h3 {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #92400e;
+      margin-bottom: 10px;
+    }
+    .missed-item {
+      background: #fff8ed;
+      border-left: 4px solid #f59e0b;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .missed-item .heb { font-size: 1.3rem; direction: rtl; font-weight: 700; color: #7c3d12; }
+    .missed-item .pron { font-size: 0.8rem; color: #b45309; font-style: italic; }
+    .missed-item .eng { font-size: 0.95rem; color: #92400e; margin-left: auto; font-weight: 600; }
+
+    .btn-restart {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      color: #fff;
+      width: 100%;
+      max-width: 320px;
+      padding: 16px;
+      font-size: 1.05rem;
+      border-radius: 16px;
+      flex: none;
+    }
+
+    /* Glossary */
+    .glossary-layout {
+      width: 100%;
+      max-width: 860px;
+      display: none;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .glossary-search-wrap {
+      position: relative;
+    }
+    .glossary-search {
+      width: 100%;
+      padding: 14px 20px 14px 46px;
+      border-radius: 14px;
+      border: 2px solid #fcd34d;
+      background: #fff;
+      color: #3d2c1e;
+      font-size: 1rem;
+      font-family: inherit;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .glossary-search:focus {
+      border-color: #d97706;
+      box-shadow: 0 0 0 3px rgba(217,119,6,0.15);
+    }
+    .glossary-search-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #b45309;
+      font-size: 1.1rem;
+      pointer-events: none;
+    }
+    .glossary-group { display: flex; flex-direction: column; gap: 10px; }
+    .glossary-group-title {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #92400e;
+      padding-bottom: 4px;
+      border-bottom: 2px solid #fde68a;
+    }
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 10px;
+    }
+    .glossary-card {
+      background: #fff;
+      border: 2px solid #fef3c7;
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .glossary-card:hover {
+      border-color: #fcd34d;
+      box-shadow: 0 4px 12px rgba(180,83,9,0.08);
+    }
+    .glossary-heb {
+      font-size: 1.8rem;
+      font-weight: 800;
+      direction: rtl;
+      color: #7c3d12;
+      line-height: 1.1;
+    }
+    .glossary-pron {
+      font-size: 0.82rem;
+      font-style: italic;
+      color: #b45309;
+      font-weight: 600;
+    }
+    .glossary-eng {
+      font-size: 0.95rem;
+      color: #3d2c1e;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .glossary-tag {
+      display: inline-block;
+      background: #fef3c7;
+      border-radius: 99px;
+      padding: 2px 10px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #92400e;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 4px;
+      align-self: flex-start;
+    }
+    .glossary-empty {
+      text-align: center;
+      color: #b45309;
+      font-style: italic;
+      padding: 32px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>עברית יומית ✨</h1>
+  <p class="subtitle">Daily Hebrew Practice — Alexandra</p>
+</div>
+
+<div class="streak-bar">
+  <span class="streak-flame">🔥</span>
+  <span id="streakCount" class="streak-count">0</span>
+  <span>day streak</span>
+  <span class="streak-last" id="lastPracticed"></span>
+</div>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('all', this)">All Words</button>
+  <button class="tab-btn" onclick="switchTab('daily', this)">Israeli Daily Life</button>
+</div>
+
+<div class="main-layout" id="mainLayout">
+
+  <!-- Progress bar -->
+  <div class="progress-section">
+    <span class="progress-label" id="progressText">1 / 10</span>
+    <div class="progress-bar-outer">
+      <div class="progress-bar-inner" id="progressBar" style="width:0%"></div>
+    </div>
+    <span class="score-pill" id="scoreText">Score: 0</span>
+  </div>
+
+  <!-- Word card -->
+  <div class="word-card" id="mainCard">
+    <span class="category-badge" id="categoryBadge">Noun</span>
+    <div class="hebrew-word" id="hebrewWord">—</div>
+    <div class="pronunciation" id="pronunciation"></div>
+  </div>
+
+  <!-- Answer panel -->
+  <div class="answer-panel" id="quizSection">
+    <div class="answer-prompt">What does this word mean in English?</div>
+    <input class="answer-input" id="answerInput" type="text" placeholder="Type your answer here..." autocomplete="off" />
+    <div class="btn-row">
+      <button class="btn-skip" id="btnSkip">Skip</button>
+      <button class="btn-check" id="btnCheck">Check ✓</button>
+      <button class="btn-next" id="btnNext">Next →</button>
+    </div>
+    <div class="feedback" id="feedback"></div>
+  </div>
+
+  <!-- Score summary -->
+  <div class="score-summary" id="scoreSummary">
+    <div class="score-card">
+      <div class="score-big" id="scoreBig"></div>
+      <div class="score-pct" id="scoreLabel"></div>
+      <div class="encouragement" id="encouragement"></div>
+      <div class="missed-list" id="missedList"></div>
+    </div>
+    <button class="btn-restart" onclick="startSession()">Practice Again →</button>
+  </div>
+
+  <!-- Quote -->
+  <div class="daily-quote" id="dailyQuote"></div>
+
+</div>
+
+<!-- Glossary view -->
+<div class="glossary-layout" id="glossaryLayout">
+  <div class="glossary-search-wrap">
+    <span class="glossary-search-icon">🔍</span>
+    <input class="glossary-search" id="glossarySearch" type="text" placeholder="Search words..." autocomplete="off" />
+  </div>
+  <div id="glossaryContent"></div>
+</div>
+
+<script>
+  const VOCAB = [
+    { heb: "שָׁלוֹם",      pron: "sha-LOM",       eng: ["hello","peace","goodbye","shalom"],       cat: "Greeting"   },
+    { heb: "תּוֹדָה",      pron: "to-DA",         eng: ["thank you","thanks"],                      cat: "Expression" },
+    { heb: "כֵּן",         pron: "ken",            eng: ["yes"],                                     cat: "Expression" },
+    { heb: "לֹא",          pron: "lo",             eng: ["no"],                                      cat: "Expression" },
+    { heb: "בְּבַקָּשָׁה", pron: "be-va-ka-SHA",  eng: ["please","you're welcome"],                 cat: "Expression" },
+    { heb: "סְלִיחָה",     pron: "sli-KHA",       eng: ["sorry","excuse me"],                       cat: "Expression" },
+    { heb: "בַּיִת",       pron: "BA-yit",        eng: ["house","home"],                            cat: "Noun" },
+    { heb: "מִשְׁפָּחָה",  pron: "mish-pa-KHA",   eng: ["family"],                                  cat: "Noun" },
+    { heb: "אֹכֶל",        pron: "O-khel",        eng: ["food"],                                    cat: "Noun" },
+    { heb: "מַיִם",        pron: "MA-yim",        eng: ["water"],                                   cat: "Noun" },
+    { heb: "כֶּסֶף",       pron: "KE-sef",        eng: ["money","silver"],                          cat: "Noun" },
+    { heb: "זְמַן",        pron: "z'MAN",         eng: ["time"],                                    cat: "Noun" },
+    { heb: "יוֹם",         pron: "yom",           eng: ["day"],                                     cat: "Noun" },
+    { heb: "לַיְלָה",      pron: "LAY-la",        eng: ["night"],                                   cat: "Noun" },
+    { heb: "שָׁנָה",       pron: "sha-NA",        eng: ["year"],                                    cat: "Noun" },
+    { heb: "חֹדֶשׁ",       pron: "KHO-desh",      eng: ["month"],                                   cat: "Noun" },
+    { heb: "שָׁבוּעַ",     pron: "sha-VU-a",      eng: ["week"],                                    cat: "Noun" },
+    { heb: "שָׁעָה",       pron: "sha-A",         eng: ["hour"],                                    cat: "Noun" },
+    { heb: "דֶּרֶך",       pron: "DE-rekh",       eng: ["way","road","path"],                       cat: "Noun" },
+    { heb: "עִיר",         pron: "ir",            eng: ["city","town"],                             cat: "Noun" },
+    { heb: "אֶרֶץ",        pron: "E-rets",        eng: ["country","land","earth"],                  cat: "Noun" },
+    { heb: "שֶׁמֶשׁ",      pron: "SHE-mesh",      eng: ["sun"],                                     cat: "Noun" },
+    { heb: "יָד",          pron: "yad",           eng: ["hand"],                                    cat: "Noun" },
+    { heb: "עַיִן",        pron: "A-yin",         eng: ["eye"],                                     cat: "Noun" },
+    { heb: "לֵב",          pron: "lev",           eng: ["heart"],                                   cat: "Noun" },
+    { heb: "רֹאשׁ",        pron: "rosh",          eng: ["head"],                                    cat: "Noun" },
+    { heb: "פֶּה",         pron: "pe",            eng: ["mouth"],                                   cat: "Noun" },
+    { heb: "חַלּוֹן",      pron: "kha-LON",       eng: ["window"],                                  cat: "Noun" },
+    { heb: "דֶּלֶת",       pron: "DE-let",        eng: ["door"],                                    cat: "Noun" },
+    { heb: "שֻׁלְחָן",     pron: "shul-KHAN",     eng: ["table"],                                   cat: "Noun" },
+    { heb: "כִּסֵּא",      pron: "ki-SEH",        eng: ["chair"],                                   cat: "Noun" },
+    { heb: "מִיטָה",       pron: "mi-TA",         eng: ["bed"],                                     cat: "Noun" },
+    { heb: "מִטְבָּח",     pron: "mit-BAKH",      eng: ["kitchen"],                                 cat: "Noun" },
+    { heb: "חֶדֶר",        pron: "KHE-der",       eng: ["room"],                                    cat: "Noun" },
+    { heb: "עִיתוֹן",      pron: "i-TON",         eng: ["newspaper"],                               cat: "Noun" },
+    { heb: "מַפְתֵּחַ",    pron: "maf-TEY-akh",   eng: ["key"],                                     cat: "Noun" },
+    { heb: "מִטְרִיָּה",   pron: "mit-ri-YA",     eng: ["umbrella"],                                cat: "Noun" },
+    { heb: "תַּפּוּחַ",    pron: "ta-PU-akh",     eng: ["apple"],                                   cat: "Noun" },
+    { heb: "בָּצָל",       pron: "ba-TZAL",       eng: ["onion"],                                   cat: "Noun" },
+    { heb: "גֶּשֶׁם",      pron: "GE-shem",       eng: ["rain"],                                    cat: "Noun" },
+    { heb: "שָׁמַיִם",     pron: "sha-MA-yim",    eng: ["sky","heaven"],                            cat: "Noun" },
+    { heb: "עָנָן",        pron: "a-NAN",         eng: ["cloud"],                                   cat: "Noun" },
+    { heb: "חוֹף",         pron: "khof",          eng: ["beach","shore","coast"],                   cat: "Noun" },
+    { heb: "רְחוֹב",       pron: "r'KHOV",        eng: ["street"],                                  cat: "Noun" },
+    { heb: "שָׁעוֹן",      pron: "sha-ON",        eng: ["clock","watch"],                           cat: "Noun" },
+    { heb: "סַכִּין",      pron: "sa-KIN",        eng: ["knife"],                                   cat: "Noun" },
+    { heb: "כּוֹכָב",      pron: "ko-KHAV",       eng: ["star"],                                    cat: "Noun" },
+    { heb: "יֶלֶד",        pron: "YEH-led",       eng: ["boy","child"],                             cat: "Noun" },
+    { heb: "יַלְדָּה",     pron: "yal-DA",        eng: ["girl"],                                    cat: "Noun" },
+    { heb: "אִישׁ",        pron: "ish",           eng: ["man","husband"],                           cat: "Noun" },
+    { heb: "אִשָּׁה",      pron: "i-SHA",         eng: ["woman","wife"],                            cat: "Noun" },
+    { heb: "חָבֵר",        pron: "kha-VER",       eng: ["friend"],                                  cat: "Noun" },
+    { heb: "כֶּלֶב",       pron: "KE-lev",        eng: ["dog"],                                     cat: "Noun" },
+    { heb: "חָתוּל",       pron: "kha-TUL",       eng: ["cat"],                                     cat: "Noun" },
+    { heb: "גָּדוֹל",      pron: "ga-DOL",        eng: ["big","large","great"],                     cat: "Adjective" },
+    { heb: "קָטָן",        pron: "ka-TAN",        eng: ["small","little"],                          cat: "Adjective" },
+    { heb: "חָזָק",        pron: "kha-ZAK",       eng: ["strong"],                                  cat: "Adjective" },
+    { heb: "חַלָּשׁ",      pron: "kha-LASH",      eng: ["weak"],                                    cat: "Adjective" },
+    { heb: "יָפֶה",        pron: "ya-FE",         eng: ["beautiful","pretty","nice"],               cat: "Adjective" },
+    { heb: "מְהִיר",       pron: "m'HEER",        eng: ["fast","quick"],                            cat: "Adjective" },
+    { heb: "אִיטִי",       pron: "i-TI",          eng: ["slow"],                                    cat: "Adjective" },
+    { heb: "חָם",          pron: "kham",          eng: ["hot","warm"],                              cat: "Adjective" },
+    { heb: "קַר",          pron: "kar",           eng: ["cold"],                                    cat: "Adjective" },
+    { heb: "עָיֵף",        pron: "a-YEF",         eng: ["tired"],                                   cat: "Adjective" },
+    { heb: "שָׂמֵחַ",      pron: "sa-ME-akh",     eng: ["happy"],                                   cat: "Adjective" },
+    { heb: "עָצוּב",       pron: "a-TZUV",        eng: ["sad"],                                     cat: "Adjective" },
+    { heb: "גָּבוֹהַּ",    pron: "ga-VO-ah",      eng: ["tall","high"],                             cat: "Adjective" },
+    { heb: "נָמוּך",       pron: "na-MUKH",       eng: ["short","low"],                             cat: "Adjective" },
+    { heb: "חָדָשׁ",       pron: "kha-DASH",      eng: ["new"],                                     cat: "Adjective" },
+    { heb: "יָשָׁן",       pron: "ya-SHAN",       eng: ["old","sleeping"],                          cat: "Adjective" },
+    { heb: "טוֹב",         pron: "tov",           eng: ["good"],                                    cat: "Adjective" },
+    { heb: "רַע",          pron: "ra",            eng: ["bad","evil"],                              cat: "Adjective" },
+    { heb: "לִישׁוֹן",     pron: "li-SHON",       eng: ["to sleep"],                                cat: "Verb" },
+    { heb: "לָרוּץ",       pron: "la-RUTZ",       eng: ["to run"],                                  cat: "Verb" },
+    { heb: "לֶאֱכֹל",      pron: "le-e-KHOL",     eng: ["to eat"],                                  cat: "Verb" },
+    { heb: "לִשְׁתּוֹת",   pron: "lish-TOT",      eng: ["to drink"],                                cat: "Verb" },
+    { heb: "לְדַבֵּר",     pron: "l'da-BER",      eng: ["to speak","to talk"],                      cat: "Verb" },
+    { heb: "לִשְׁמֹעַ",    pron: "lish-MO-a",     eng: ["to hear","to listen"],                     cat: "Verb" },
+    { heb: "לִרְאוֹת",     pron: "lir-OT",        eng: ["to see"],                                  cat: "Verb" },
+    { heb: "לָלֶכֶת",      pron: "la-LE-khet",    eng: ["to go","to walk"],                         cat: "Verb" },
+    { heb: "לָבוֹא",       pron: "la-VO",         eng: ["to come"],                                 cat: "Verb" },
+    { heb: "לִמְכֹּר",     pron: "lim-KOR",       eng: ["to sell"],                                 cat: "Verb" },
+    { heb: "לִקְנוֹת",     pron: "lik-NOT",       eng: ["to buy"],                                  cat: "Verb" },
+    { heb: "לַעֲזֹר",      pron: "la-a-ZOR",      eng: ["to help"],                                 cat: "Verb" },
+    { heb: "לִלְמֹד",      pron: "lil-MOD",       eng: ["to learn","to study"],                     cat: "Verb" },
+    { heb: "לְהַסְכִּים",  pron: "l'has-KIM",     eng: ["to agree"],                                cat: "Verb" },
+    { heb: "לְאַהֵב",      pron: "l'a-HEV",       eng: ["to love"],                                 cat: "Verb" },
+    { heb: "לִכְתֹּב",     pron: "likh-TOV",      eng: ["to write"],                                cat: "Verb" },
+    { heb: "לִקְרֹא",      pron: "lik-RO",        eng: ["to read","to call"],                       cat: "Verb" },
+    { heb: "לַחְשֹׁב",     pron: "lakh-SHOV",     eng: ["to think"],                                cat: "Verb" },
+    { heb: "לָדַעַת",      pron: "la-DA-at",      eng: ["to know"],                                 cat: "Verb" },
+  ];
+
+  const ENCOURAGEMENTS = [
+    [1.0,  "🌟 Perfect score! You're a Hebrew superstar!", "מעולה — excellent!"],
+    [0.9,  "🎉 Brilliant! Almost flawless!", "כל הכבוד — well done!"],
+    [0.7,  "💪 Great work — keep going!", "יפה מאוד — very nice!"],
+    [0.5,  "😊 Good effort! A little more practice and you'll nail it.", "תמשיכי להתאמן!"],
+    [0.0,  "🌱 Every expert was once a beginner. Keep it up!", "אל תוותרי — don't give up!"],
+  ];
+
+  const QUOTES = [
+    "Language is the road map of a culture. — Rita Mae Brown",
+    "To learn a language is to have one more window from which to look at the world.",
+    "The more languages you know, the more human you are. — Tomáš Masaryk",
+    "Practice makes permanent — not perfect, but permanent!",
+    "Every word you learn is a door that opens.",
+  ];
+
+  const VOCAB_DAILY = [
+    // Greetings & everyday phrases
+    { heb: "בֹּקֶר טוֹב",   pron: "BO-ker tov",     eng: ["good morning"],                            cat: "Phrase" },
+    { heb: "עֶרֶב טוֹב",    pron: "E-rev tov",      eng: ["good evening"],                            cat: "Phrase" },
+    { heb: "לַיְלָה טוֹב",  pron: "LAY-la tov",     eng: ["good night"],                              cat: "Phrase" },
+    { heb: "מַה נִּשְׁמָע", pron: "ma nish-MA",     eng: ["what's up","how's it going"],              cat: "Phrase" },
+    { heb: "מַה קוֹרֶה",    pron: "ma ko-RE",       eng: ["what's happening","what's going on"],      cat: "Phrase" },
+    { heb: "בְּסֵדֶר",      pron: "be-SE-der",      eng: ["okay","fine","alright"],                   cat: "Phrase" },
+    { heb: "יַאלַּה",       pron: "YA-la",          eng: ["let's go","come on","bye"],                cat: "Slang" },
+    { heb: "סַבָּבָה",      pron: "sa-BA-ba",       eng: ["cool","fine","great"],                     cat: "Slang" },
+    { heb: "וַואלָּה",      pron: "WA-la",          eng: ["really","wow","seriously"],                cat: "Slang" },
+    { heb: "אַחְלָה",       pron: "akh-LA",         eng: ["awesome","great","excellent"],             cat: "Slang" },
+    { heb: "כֵּיף",         pron: "keyf",           eng: ["fun","cool","enjoyment"],                  cat: "Slang" },
+    { heb: "עֲזֹב",         pron: "a-ZOV",          eng: ["forget it","never mind","leave it"],       cat: "Slang" },
+    { heb: "רֶגַע",         pron: "RE-ga",          eng: ["a moment","wait","one second"],            cat: "Expression" },
+    { heb: "דַּוְקָא",      pron: "dav-KA",         eng: ["actually","on the contrary","specifically"],cat: "Expression" },
+    { heb: "חוּצְפָּה",     pron: "khutz-PA",       eng: ["nerve","audacity","cheek"],                cat: "Expression" },
+    { heb: "נוּ",           pron: "nu",             eng: ["well","so","come on"],                     cat: "Slang" },
+    { heb: "סְתָם",         pron: "stam",           eng: ["just","nothing","for no reason"],          cat: "Slang" },
+    { heb: "חֲבָל",         pron: "kha-VAL",        eng: ["what a pity","shame","too bad"],           cat: "Expression" },
+    { heb: "בְּקֶצֶר",      pron: "be-KE-tser",    eng: ["in short","briefly","to sum up"],          cat: "Expression" },
+    { heb: "בְּכָל אוֹפֶן", pron: "be-khol O-fen", eng: ["anyway","in any case"],                    cat: "Expression" },
+    // Getting around
+    { heb: "אוֹטוֹבּוּס",   pron: "o-to-BUS",      eng: ["bus"],                                     cat: "Transport" },
+    { heb: "רַכֶּבֶת",      pron: "ra-KE-vet",     eng: ["train"],                                   cat: "Transport" },
+    { heb: "מוֹנִית",       pron: "mo-NIT",         eng: ["taxi"],                                    cat: "Transport" },
+    { heb: "תַּחֲנָה",      pron: "ta-kha-NA",      eng: ["station","stop"],                          cat: "Transport" },
+    { heb: "כְּרַטִיס",     pron: "kar-TIS",        eng: ["ticket","card"],                           cat: "Transport" },
+    { heb: "כְּבִישׁ",      pron: "k'VISH",         eng: ["road","highway"],                          cat: "Transport" },
+    // Shopping & money
+    { heb: "חֲנוּת",        pron: "kha-NUT",        eng: ["shop","store"],                            cat: "Shopping" },
+    { heb: "שׁוּק",         pron: "shuk",           eng: ["market"],                                  cat: "Shopping" },
+    { heb: "סוּפֶּרְמַרְקֶט", pron: "su-per-MAR-ket", eng: ["supermarket"],                          cat: "Shopping" },
+    { heb: "מְחִיר",        pron: "me-KHIR",        eng: ["price"],                                   cat: "Shopping" },
+    { heb: "זוֹל",          pron: "zol",            eng: ["cheap","inexpensive"],                     cat: "Shopping" },
+    { heb: "יָקָר",         pron: "ya-KAR",         eng: ["expensive"],                               cat: "Shopping" },
+    { heb: "תּוֹר",         pron: "tor",            eng: ["queue","turn","appointment"],              cat: "Shopping" },
+    { heb: "קַבָּלָה",      pron: "ka-ba-LA",       eng: ["receipt","reception"],                     cat: "Shopping" },
+    // Food & cafés
+    { heb: "מִסְעָדָה",     pron: "mis-a-DA",       eng: ["restaurant"],                              cat: "Food" },
+    { heb: "קָפֶה",         pron: "ka-FE",          eng: ["café","coffee"],                           cat: "Food" },
+    { heb: "פִּיתָה",       pron: "PI-ta",          eng: ["pita bread"],                              cat: "Food" },
+    { heb: "חוּמוּס",       pron: "KHU-mus",        eng: ["hummus"],                                  cat: "Food" },
+    { heb: "פָּלָאפֶל",     pron: "pa-LA-fel",      eng: ["falafel"],                                 cat: "Food" },
+    { heb: "שַׁקְשׁוּקָה",  pron: "shak-SHU-ka",   eng: ["shakshuka"],                               cat: "Food" },
+    { heb: "בּוֹרֶקַס",     pron: "bo-RE-kas",      eng: ["bourekas","pastry"],                       cat: "Food" },
+    { heb: "מַיִם מוּגָזִים", pron: "MA-yim mu-ga-ZIM", eng: ["sparkling water","fizzy water"],       cat: "Food" },
+    // Tech & modern life
+    { heb: "טֶלֶפוֹן",      pron: "te-le-FON",      eng: ["phone","telephone"],                       cat: "Modern" },
+    { heb: "אִינְטֶרְנֶט",  pron: "in-ter-NET",     eng: ["internet"],                                cat: "Modern" },
+    { heb: "סִיסְמָה",      pron: "sis-MA",         eng: ["password"],                                cat: "Modern" },
+    { heb: "הוֹדָעָה",      pron: "ho-da-A",        eng: ["message","notification"],                  cat: "Modern" },
+    { heb: "עִדְכּוּן",     pron: "id-KUN",         eng: ["update"],                                  cat: "Modern" },
+  ];
+
+  let activeTab = 'all';
+  let queue = [], current = 0, score = 0, missed = [], answered = false;
+  const ROUND_SIZE = 10;
+
+  function switchTab(tab, btn) {
+    activeTab = tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if (tab === 'daily') {
+      document.getElementById('mainLayout').style.display = 'none';
+      document.getElementById('glossaryLayout').style.display = 'flex';
+      renderGlossary('');
+      document.getElementById('glossarySearch').value = '';
+      document.getElementById('glossarySearch').focus();
+    } else {
+      document.getElementById('glossaryLayout').style.display = 'none';
+      document.getElementById('mainLayout').style.display = 'grid';
+      startSession();
+    }
+  }
+
+  function renderGlossary(filter) {
+    const q = filter.trim().toLowerCase();
+    const words = q
+      ? VOCAB_DAILY.filter(w =>
+          w.heb.includes(filter) ||
+          w.pron.toLowerCase().includes(q) ||
+          w.eng.some(e => e.toLowerCase().includes(q)) ||
+          w.cat.toLowerCase().includes(q)
+        )
+      : VOCAB_DAILY;
+
+    const groups = {};
+    words.forEach(w => {
+      if (!groups[w.cat]) groups[w.cat] = [];
+      groups[w.cat].push(w);
+    });
+
+    const container = document.getElementById('glossaryContent');
+    if (words.length === 0) {
+      container.innerHTML = '<div class="glossary-empty">No words match "' + filter + '"</div>';
+      return;
+    }
+    container.innerHTML = Object.entries(groups).map(([cat, items]) => `
+      <div class="glossary-group">
+        <div class="glossary-group-title">${cat}</div>
+        <div class="glossary-grid">
+          ${items.map(w => `
+            <div class="glossary-card">
+              <div class="glossary-heb">${w.heb}</div>
+              <div class="glossary-pron">${w.pron}</div>
+              <div class="glossary-eng">${w.eng[0]}${w.eng.length > 1 ? ' <span style="color:#b45309;font-weight:400;font-size:0.85rem">/ ' + w.eng.slice(1).join(', ') + '</span>' : ''}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function loadStreak() {
+    return JSON.parse(localStorage.getItem('heb_streak') || '{"count":0,"lastDate":null}');
+  }
+  function saveStreak() {
+    const today = new Date().toISOString().slice(0, 10);
+    const s = loadStreak();
+    if (s.lastDate === today) return s.count;
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    const newCount = s.lastDate === yesterday ? s.count + 1 : 1;
+    localStorage.setItem('heb_streak', JSON.stringify({ count: newCount, lastDate: today }));
+    return newCount;
+  }
+  function renderStreak() {
+    const s = loadStreak();
+    document.getElementById('streakCount').textContent = s.count;
+    if (s.lastDate) {
+      const d = new Date(s.lastDate + 'T12:00:00');
+      document.getElementById('lastPracticed').textContent =
+        'Last: ' + d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    }
+  }
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function startSession() {
+    const pool = activeTab === 'daily' ? VOCAB_DAILY : VOCAB;
+    queue = shuffle(pool).slice(0, ROUND_SIZE);
+    current = 0; score = 0; missed = [];
+    document.getElementById('scoreSummary').style.display = 'none';
+    document.getElementById('quizSection').style.display = 'flex';
+    document.getElementById('mainCard').style.display = 'flex';
+    document.getElementById('dailyQuote').style.display = 'block';
+    document.getElementById('dailyQuote').textContent =
+      QUOTES[Math.floor(Math.random() * QUOTES.length)];
+    renderStreak();
+    showQuestion();
+  }
+
+  function showQuestion() {
+    answered = false;
+    const q = queue[current];
+    document.getElementById('hebrewWord').textContent = q.heb;
+    document.getElementById('pronunciation').textContent = '(' + q.pron + ')';
+    document.getElementById('categoryBadge').textContent = q.cat;
+    document.getElementById('answerInput').value = '';
+    document.getElementById('answerInput').className = 'answer-input';
+    document.getElementById('answerInput').disabled = false;
+    document.getElementById('feedback').textContent = '';
+    document.getElementById('feedback').className = 'feedback';
+    document.getElementById('btnCheck').style.display = '';
+    document.getElementById('btnSkip').style.display = '';
+    document.getElementById('btnNext').style.display = 'none';
+    updateProgress();
+    document.getElementById('answerInput').focus();
+  }
+
+  function updateProgress() {
+    document.getElementById('progressText').textContent = (current + 1) + ' / ' + ROUND_SIZE;
+    document.getElementById('scoreText').textContent = 'Score: ' + score;
+    document.getElementById('progressBar').style.width = (current / ROUND_SIZE * 100) + '%';
+  }
+
+  function normalise(s) {
+    return s.trim().toLowerCase().replace(/[^a-z\s]/g, '').replace(/\s+/g, ' ');
+  }
+
+  function checkAnswer() {
+    if (answered) return;
+    const q = queue[current];
+    const typed = normalise(document.getElementById('answerInput').value);
+    if (!typed) return;
+    const correct = q.eng.some(e => normalise(e) === typed);
+    answered = true;
+    document.getElementById('answerInput').disabled = true;
+    if (correct) {
+      score++;
+      document.getElementById('answerInput').className = 'answer-input correct';
+      document.getElementById('feedback').textContent = '✓ Correct! ' + q.heb + ' = ' + q.eng[0];
+      document.getElementById('feedback').className = 'feedback correct';
+    } else {
+      missed.push(q);
+      document.getElementById('answerInput').className = 'answer-input wrong';
+      document.getElementById('feedback').textContent =
+        '✗ Answer: ' + q.eng[0] + (q.eng.length > 1 ? ' (also: ' + q.eng.slice(1).join(', ') + ')' : '');
+      document.getElementById('feedback').className = 'feedback wrong';
+    }
+    document.getElementById('btnCheck').style.display = 'none';
+    document.getElementById('btnSkip').style.display = 'none';
+    document.getElementById('btnNext').style.display = '';
+    updateProgress();
+  }
+
+  function skipQuestion() {
+    if (answered) return;
+    const q = queue[current];
+    answered = true;
+    missed.push(q);
+    document.getElementById('answerInput').disabled = true;
+    document.getElementById('feedback').textContent = '→ ' + q.heb + ' = ' + q.eng[0];
+    document.getElementById('feedback').className = 'feedback reveal';
+    document.getElementById('btnCheck').style.display = 'none';
+    document.getElementById('btnSkip').style.display = 'none';
+    document.getElementById('btnNext').style.display = '';
+    updateProgress();
+  }
+
+  function nextQuestion() {
+    current++;
+    if (current >= ROUND_SIZE) endSession();
+    else showQuestion();
+  }
+
+  function endSession() {
+    saveStreak();
+    renderStreak();
+    document.getElementById('progressBar').style.width = '100%';
+    document.getElementById('progressText').textContent = 'Complete!';
+    document.getElementById('scoreText').textContent = 'Score: ' + score;
+    document.getElementById('quizSection').style.display = 'none';
+    document.getElementById('mainCard').style.display = 'none';
+    document.getElementById('dailyQuote').style.display = 'none';
+
+    const pct = score / ROUND_SIZE;
+    const enc = ENCOURAGEMENTS.find(e => pct >= e[0]);
+
+    document.getElementById('scoreBig').textContent = score + ' / ' + ROUND_SIZE;
+    document.getElementById('scoreLabel').textContent = Math.round(pct * 100) + '% correct';
+    document.getElementById('encouragement').textContent = enc[1] + '  ' + enc[2];
+
+    const ml = document.getElementById('missedList');
+    ml.innerHTML = '';
+    if (missed.length) {
+      const h = document.createElement('h3');
+      h.textContent = 'Review these:';
+      ml.appendChild(h);
+      missed.forEach(q => {
+        const d = document.createElement('div');
+        d.className = 'missed-item';
+        d.innerHTML =
+          '<span class="heb">' + q.heb + '</span>' +
+          '<span class="pron">(' + q.pron + ')</span>' +
+          '<span class="eng">= ' + q.eng[0] + '</span>';
+        ml.appendChild(d);
+      });
+    }
+
+    const ss = document.getElementById('scoreSummary');
+    ss.style.display = 'flex';
+  }
+
+  document.getElementById('glossarySearch').addEventListener('input', e => {
+    renderGlossary(e.target.value);
+  });
+
+  document.getElementById('btnCheck').addEventListener('click', checkAnswer);
+  document.getElementById('btnSkip').addEventListener('click', skipQuestion);
+  document.getElementById('btnNext').addEventListener('click', nextQuestion);
+  document.getElementById('answerInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      if (!answered) checkAnswer();
+      else nextQuestion();
+    }
+  });
+
+  startSession();
+</script>
+</body>
+</html>
